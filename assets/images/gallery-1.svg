@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" font-family="Inter,Arial,sans-serif">
+<rect width="800" height="600" fill="#e0e7ff"/>
+<circle cx="720" cy="80" r="110" fill="#ccfbf1" opacity=".8"/>
+<rect x="60" y="50" width="680" height="500" rx="24" fill="#fff"/>
+<rect x="60" y="50" width="680" height="64" rx="24" fill="#312e81"/><rect x="60" y="90" width="680" height="24" fill="#312e81"/>
+<circle cx="92" cy="82" r="7" fill="#f87171"/><circle cx="116" cy="82" r="7" fill="#f59e0b"/><circle cx="140" cy="82" r="7" fill="#34d399"/>
+<text x="400" y="89" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">Чат з AI-коучем</text>
+<rect x="90" y="140" width="420" height="56" rx="16" fill="#e0e7ff"/><text x="108" y="174.0" font-size="18" fill="#1b1f3b">Що відомо з умови задачі?</text><rect x="260" y="216" width="440" height="56" rx="16" fill="#4338ca"/><text x="278" y="250.0" font-size="18" fill="#fff">Швидкість 60 км/год, час 2 год</text><rect x="90" y="292" width="520" height="56" rx="16" fill="#e0e7ff"/><text x="108" y="326.0" font-size="18" fill="#1b1f3b">Чудово! Яку формулу ми можемо взяти?</text><rect x="300" y="368" width="400" height="56" rx="16" fill="#4338ca"/><text x="318" y="402.0" font-size="18" fill="#fff">s = v · t, тобто 120 км?</text><rect x="90" y="444" width="360" height="56" rx="16" fill="#ccfbf1"/><text x="108" y="478.0" font-size="18" fill="#0f766e">Так, ти сам дійшов до розв’язку!</text>
+</svg>

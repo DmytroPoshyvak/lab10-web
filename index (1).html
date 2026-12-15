@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Homework Coach — AI-репетитор для домашніх завдань</title>
+  <meta name="description" content="AI-коуч, який дає навідні запитання замість готових відповідей. Для учнів, вчителів і батьків.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    /* Дизайн-система з ЛР №3/№4 перенесена в тему Tailwind */
+    tailwind.config = {
+      theme: { extend: {
+        colors: { brand: { DEFAULT: '#4338ca', dark: '#312e81', tint: '#e0e7ff' }, teal: { DEFAULT: '#0f766e', tint: '#ccfbf1' }, accent: '#f59e0b', ink: '#1b1f3b', muted: '#5b6280', page: '#f6f7fb' },
+        fontFamily: { heading: ['Manrope', 'system-ui', 'sans-serif'], body: ['Inter', 'system-ui', 'sans-serif'] }
+      } }
+    };
+  </script>
+  <!-- ЛР №10: CSS плагінів через CDN (Swiper, Fancybox) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css">
+  <style>
+    /* Кольори Swiper під дизайн-систему сайту */
+    .reviews-wrap { --swiper-theme-color: #4338ca; --swiper-navigation-size: 28px; }
+    /* Запобігання FOUC: до ініціалізації слайдер не «розтягується» на всю висоту */
+    .reviews-swiper:not(.swiper-initialized) { overflow: hidden; }
+    .reviews-swiper:not(.swiper-initialized) .swiper-slide { width: 100%; }
+  </style>
+</head>
+<body id="top" class="relative overflow-x-hidden bg-page font-body text-ink">
+  <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-gradient-to-b from-brand-tint via-page to-page"></div>
+  <div aria-hidden="true" class="pointer-events-none absolute -right-24 top-24 -z-10 h-72 w-72 rounded-full bg-teal-tint opacity-70 blur-3xl"></div>
+  <a class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-brand-dark" href="#main">Перейти до змісту</a>
+
+  <header class="sticky top-0 z-20 bg-white shadow-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+      <a href="#top" class="flex items-center gap-2 font-heading text-lg font-extrabold text-brand-dark" aria-label="AI Homework Coach — на головну">
+        <img src="assets/images/logo.svg" alt="" width="40" height="40">
+        <span>AI Homework Coach</span>
+      </a>
+      <nav class="hidden md:block" aria-label="Основна навігація">
+        <ul class="flex items-center gap-6">
+          <li><a href="#roles" class="inline-flex min-h-[44px] items-center font-medium transition-colors hover:text-brand">Для кого</a></li>
+          <li><a href="#features" class="inline-flex min-h-[44px] items-center font-medium transition-colors hover:text-brand">Можливості</a></li>
+          <li class="group relative">
+            <button type="button" class="inline-flex min-h-[44px] items-center gap-1 font-medium transition-colors hover:text-brand" aria-haspopup="true">Ресурси <span aria-hidden="true">▾</span></button>
+            <ul class="absolute left-0 top-full hidden min-w-[200px] rounded-xl bg-white p-2 shadow-lg group-hover:block group-focus-within:block">
+              <li><a href="#contact" class="block rounded-lg px-3 py-2 transition-colors hover:bg-brand-tint">Документація</a></li>
+              <li><a href="#contact" class="block rounded-lg px-3 py-2 transition-colors hover:bg-brand-tint">Навчальні матеріали</a></li>
+              <li><a href="#contact" class="block rounded-lg px-3 py-2 transition-colors hover:bg-brand-tint">Блог</a></li>
+            </ul>
+          </li>
+          <li><a href="#feedback" class="inline-flex min-h-[44px] items-center font-medium transition-colors hover:text-brand">Контакти</a></li>
+        </ul>
+      </nav>
+      <a href="#features" class="hidden min-h-[44px] items-center rounded-lg bg-brand px-6 font-semibold text-white transition-colors hover:bg-brand-dark active:translate-y-px md:inline-flex">Спробувати безкоштовно</a>
+      <button id="menu-btn" type="button" class="inline-flex h-12 w-12 items-center justify-center rounded-lg text-brand-dark hover:bg-brand-tint md:hidden" aria-label="Відкрити меню" aria-expanded="false" aria-controls="mobile-menu">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+    <div id="mobile-menu" class="hidden border-t border-brand-tint md:hidden">
+      <ul class="mx-auto max-w-6xl space-y-1 px-4 py-3">
+        <li><a href="#roles" class="flex min-h-[44px] items-center rounded-lg px-3 font-medium hover:bg-brand-tint">Для кого</a></li>
+        <li><a href="#features" class="flex min-h-[44px] items-center rounded-lg px-3 font-medium hover:bg-brand-tint">Можливості</a></li>
+        <li>
+          <details>
+            <summary class="flex min-h-[44px] items-center rounded-lg px-3 font-medium hover:bg-brand-tint">Ресурси ▾</summary>
+            <ul class="pl-6">
+              <li><a href="#contact" class="flex min-h-[44px] items-center">Документація</a></li>
+              <li><a href="#contact" class="flex min-h-[44px] items-center">Навчальні матеріали</a></li>
+              <li><a href="#contact" class="flex min-h-[44px] items-center">Блог</a></li>
+            </ul>
+          </details>
+        </li>
+        <li><a href="#feedback" class="flex min-h-[44px] items-center rounded-lg px-3 font-medium hover:bg-brand-tint">Контакти</a></li>
+        <li><a href="#features" class="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-brand font-semibold text-white hover:bg-brand-dark">Спробувати безкоштовно</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 md:grid-cols-2 md:py-16" aria-labelledby="hero-title">
+      <div>
+        <h1 id="hero-title" class="mb-4 font-heading text-3xl font-extrabold text-brand-dark sm:text-4xl lg:text-5xl">Домашка без стресу: AI-коуч, який вчить думати</h1>
+        <p class="mb-6 max-w-[52ch] text-lg text-muted md:text-xl">Навідні запитання замість готових відповідей. Для учнів, вчителів і батьків — навіть без інтернету.</p>
+        <!-- ЛР №10: Typed.js -->
+        <p class="mb-6 min-h-[2rem] font-heading text-lg font-bold text-teal sm:text-xl" aria-label="Слогани сервісу"><span id="typed-text">Підказки замість готових відповідей.</span></p>
+        <div class="flex flex-col gap-4 sm:flex-row">
+          <a href="#features" class="inline-flex min-h-[48px] w-full items-center justify-center rounded-lg bg-brand px-6 font-semibold text-white transition-colors hover:bg-brand-dark sm:w-auto">Спробувати безкоштовно</a>
+          <a href="#demo" class="inline-flex min-h-[48px] w-full items-center justify-center rounded-lg border-2 border-brand px-6 font-semibold text-brand transition-colors hover:bg-brand-tint sm:w-auto">Дивитись демо</a>
+        </div>
+      </div>
+      <img src="assets/images/hero.svg" alt="Учень піднімається сходами підказок; AI-коуч питає, що відомо з умови задачі." width="480" height="400" class="mx-auto w-full max-w-md">
+    </section>
+
+    <section id="roles" class="mx-auto max-w-6xl px-4 py-12" aria-labelledby="roles-title">
+      <h2 id="roles-title" class="mb-8 font-heading text-2xl font-bold text-brand-dark sm:text-3xl">Обери свою роль</h2>
+      <ul class="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <li><article class="flex h-full flex-col gap-2 rounded-2xl bg-white p-6 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"><h3 class="font-heading text-xl font-bold text-brand-dark">Я учень</h3><p class="text-muted">Отримуй підказки крок за кроком і сам доходь до розв’язку.</p><a href="#features" class="mt-auto pt-3 font-semibold text-brand underline-offset-4 hover:underline">Почати</a></article></li>
+        <li><article class="flex h-full flex-col gap-2 rounded-2xl bg-white p-6 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"><h3 class="font-heading text-xl font-bold text-brand-dark">Я вчитель</h3><p class="text-muted">Бачте, де клас застряг, на теплокарті успішності.</p><a href="#contact" class="mt-auto pt-3 font-semibold text-brand underline-offset-4 hover:underline">Дізнатись більше</a></article></li>
+        <li><article class="flex h-full flex-col gap-2 rounded-2xl bg-white p-6 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"><h3 class="font-heading text-xl font-bold text-brand-dark">Я батько</h3><p class="text-muted">Стежте за прогресом дитини без тиску й контролю.</p><a href="#contact" class="mt-auto pt-3 font-semibold text-brand underline-offset-4 hover:underline">Дізнатись більше</a></article></li>
+      </ul>
+    </section>
+
+    <section id="features" class="bg-brand-tint py-12" aria-labelledby="features-title">
+      <div class="mx-auto max-w-6xl px-4">
+        <h2 id="features-title" class="mb-8 font-heading text-2xl font-bold text-brand-dark sm:text-3xl">Чому AI Homework Coach</h2>
+        <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <li><article class="flex h-full flex-col gap-2 rounded-2xl bg-white p-6 shadow-md transition duration-300 hover:shadow-xl"><span class="grid h-12 w-12 place-items-center rounded-xl bg-brand-tint text-2xl" aria-hidden="true">✨</span><h3 class="font-heading text-xl font-bold text-brand-dark">AI-персоналізація</h3><p class="text-muted">Складність підказок підлаштовується під рівень учня.</p></article></li>
+          <li><article class="flex h-full flex-col gap-2 rounded-2xl bg-white p-6 shadow-md transition duration-300 hover:shadow-xl"><span class="grid h-12 w-12 place-items-center rounded-xl bg-brand-tint text-2xl" aria-hidden="true">📶</span><h3 class="font-heading text-xl font-bold text-brand-dark">Офлайн-доступ</h3><p class="text-muted">Працює при слабкому інтернеті, прогрес зберігається.</p></article></li>
+          <li><article class="flex h-full flex-col gap-2 rounded-2xl bg-white p-6 shadow-md transition duration-300 hover:shadow-xl"><span class="grid h-12 w-12 place-items-center rounded-xl bg-brand-tint text-2xl" aria-hidden="true">🏆</span><h3 class="font-heading text-xl font-bold text-brand-dark">Гейміфікація з сенсом</h3><p class="text-muted">Нагороди за розуміння, а не за швидкість.</p></article></li>
+          <li><article class="flex h-full flex-col gap-2 rounded-2xl bg-white p-6 shadow-md transition duration-300 hover:shadow-xl"><span class="grid h-12 w-12 place-items-center rounded-xl bg-brand-tint text-2xl" aria-hidden="true">👪</span><h3 class="font-heading text-xl font-bold text-brand-dark">Прозорість для батьків</h3><p class="text-muted">Зрозумілий дашборд успішності дитини.</p></article></li>
+          <li><article class="flex h-full flex-col gap-2 rounded-2xl bg-white p-6 shadow-md transition duration-300 hover:shadow-xl"><span class="grid h-12 w-12 place-items-center rounded-xl bg-brand-tint text-2xl" aria-hidden="true">🔥</span><h3 class="font-heading text-xl font-bold text-brand-dark">Теплокарта для вчителя</h3><p class="text-muted">Видно, які теми клас засвоїв гірше, і де потрібне повторення.</p></article></li>
+          <li><article class="flex h-full flex-col gap-2 rounded-2xl bg-white p-6 shadow-md transition duration-300 hover:shadow-xl"><span class="grid h-12 w-12 place-items-center rounded-xl bg-brand-tint text-2xl" aria-hidden="true">🛡️</span><h3 class="font-heading text-xl font-bold text-brand-dark">Безпечний контент</h3><p class="text-muted">Без реклами, з модерованими підказками для дітей.</p></article></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== МЕДІА: ВІДЕО (YouTube embed) ===== -->
+    <section id="demo" class="mx-auto max-w-6xl px-4 py-12" aria-labelledby="demo-title">
+      <h2 id="demo-title" class="mb-2 font-heading text-2xl font-bold text-brand-dark sm:text-3xl">Як це працює</h2>
+      <p class="mb-8 max-w-[60ch] text-muted">Подивись, як AI-коуч веде учня від підказки до власного розв’язку.</p>
+      <figure>
+        <!-- YouTube: Khan Academy, "How to communicate with Khanmigo" (id: JSlCcHrDqNw) -->
+        <div class="aspect-video w-full overflow-hidden rounded-2xl bg-ink shadow-lg">
+          <iframe class="h-full w-full" src="https://www.youtube-nocookie.com/embed/JSlCcHrDqNw" title="Відео: як працює AI Homework Coach" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <figcaption class="mt-3 text-sm text-muted">Відео: Khan Academy — як спілкуватися з AI-тьютором Khanmigo.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ===== ПРО НАС (текст з ЛР №2) ===== -->
+    <section id="about" class="bg-white py-12" aria-labelledby="about-title">
+      <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2">
+        <img src="assets/images/coach-chat.svg" alt="Діалог учня з AI-коучем: коуч ставить навідні запитання" width="480" height="360" loading="lazy" class="w-full max-w-md justify-self-center rounded-2xl shadow-lg md:order-2">
+        <div class="md:order-1">
+        <h2 id="about-title" class="mb-6 font-heading text-2xl font-bold text-brand-dark sm:text-3xl">Про нас</h2>
+        <p class="mb-4 text-lg">Усе почалося з простого спостереження: учні списують готові відповіді, а вчителі не бачать, де клас справді «плаває». Ми створили AI Homework Coach, щоб це змінити.</p>
+        <p class="mb-4 text-muted">Наш AI-коуч не видає розв’язок — він ставить навідні запитання, пропонує простіші кроки, коли щось не виходить, і показує, що варто повторити. Завдання залишаються доступними офлайн, коли зникає світло чи інтернет, а інтерфейс спокійний і без реклами.</p>
+        <p class="font-semibold text-brand-dark">Ми не вирішуємо за учня: AI підказує, а результат завжди його власний.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ЛР №10: ГАЛЕРЕЯ (Fancybox v5) ===== -->
+    <section id="gallery" class="mx-auto max-w-6xl px-4 py-12" aria-labelledby="gallery-title">
+      <h2 id="gallery-title" class="mb-2 font-heading text-2xl font-bold text-brand-dark sm:text-3xl">Галерея застосунку</h2>
+      <p class="mb-8 max-w-[60ch] text-muted">Натисніть на екран, щоб відкрити його на весь розмір. Далі можна гортати, збільшувати та закривати клавішею Esc.</p>
+      <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <li>
+          <a href="assets/images/gallery-1.svg" data-fancybox="product-gallery" data-caption="Чат з AI-коучем: Коуч ставить навідні запитання, а учень сам іде до розв’язку" class="group block overflow-hidden rounded-2xl shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+            <img src="assets/images/gallery-1.svg" alt="Чат з AI-коучем: екран застосунку" width="800" height="600" loading="lazy" class="h-56 w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-[1.03]">
+          </a>
+        </li>
+        <li>
+          <a href="assets/images/gallery-2.svg" data-fancybox="product-gallery" data-caption="Підказки крок за кроком: Підказки з’являються поступово, від простих до складніших" class="group block overflow-hidden rounded-2xl shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+            <img src="assets/images/gallery-2.svg" alt="Підказки крок за кроком: екран застосунку" width="800" height="600" loading="lazy" class="h-56 w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-[1.03]">
+          </a>
+        </li>
+        <li>
+          <a href="assets/images/gallery-3.svg" data-fancybox="product-gallery" data-caption="Теплокарта для вчителя: Видно теми, які клас засвоїв гірше" class="group block overflow-hidden rounded-2xl shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+            <img src="assets/images/gallery-3.svg" alt="Теплокарта для вчителя: екран застосунку" width="800" height="600" loading="lazy" class="h-56 w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-[1.03]">
+          </a>
+        </li>
+        <li>
+          <a href="assets/images/gallery-4.svg" data-fancybox="product-gallery" data-caption="Дашборд для батьків: Прогрес дитини без тиску й контролю" class="group block overflow-hidden rounded-2xl shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+            <img src="assets/images/gallery-4.svg" alt="Дашборд для батьків: екран застосунку" width="800" height="600" loading="lazy" class="h-56 w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-[1.03]">
+          </a>
+        </li>
+        <li>
+          <a href="assets/images/gallery-5.svg" data-fancybox="product-gallery" data-caption="Офлайн-режим: Завдання й прогрес доступні без інтернету" class="group block overflow-hidden rounded-2xl shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+            <img src="assets/images/gallery-5.svg" alt="Офлайн-режим: екран застосунку" width="800" height="600" loading="lazy" class="h-56 w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-[1.03]">
+          </a>
+        </li>
+        <li>
+          <a href="assets/images/gallery-6.svg" data-fancybox="product-gallery" data-caption="Нагороди за розуміння: Бейджі за розуміння теми, а не за швидкість" class="group block overflow-hidden rounded-2xl shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+            <img src="assets/images/gallery-6.svg" alt="Нагороди за розуміння: екран застосунку" width="800" height="600" loading="lazy" class="h-56 w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-[1.03]">
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ===== ЛР №10: ВІДГУКИ (Swiper.js v11) ===== -->
+    <section id="reviews" class="bg-brand-tint py-12" aria-labelledby="reviews-title">
+      <div class="mx-auto max-w-6xl px-4">
+        <h2 id="reviews-title" class="mb-8 font-heading text-2xl font-bold text-brand-dark sm:text-3xl">Відгуки користувачів</h2>
+        <div class="reviews-wrap relative px-10 sm:px-14">
+          <div class="swiper reviews-swiper pb-12">
+            <div class="swiper-wrapper">
+          <div class="swiper-slide !h-auto">
+            <article class="flex h-full flex-col justify-between gap-6 rounded-2xl bg-white p-6 shadow-md">
+              <div>
+                <p class="mb-3 text-accent" role="img" aria-label="Оцінка: 5 з 5">★★★★★</p>
+                <p class="italic text-muted">«Коуч не підказує відповідь одразу, і я нарешті розумію, як розв’язувати рівняння, а не списую.»</p>
+              </div>
+              <div class="flex items-center gap-4">
+                <img src="assets/images/avatar-1.svg" alt="" width="48" height="48" loading="lazy" class="h-12 w-12 rounded-full border-2 border-accent object-cover">
+                <div>
+                  <h3 class="font-heading font-bold text-brand-dark">Марія Рева</h3>
+                  <p class="text-sm text-muted">Учениця 9 класу</p>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="swiper-slide !h-auto">
+            <article class="flex h-full flex-col justify-between gap-6 rounded-2xl bg-white p-6 shadow-md">
+              <div>
+                <p class="mb-3 text-accent" role="img" aria-label="Оцінка: 5 з 5">★★★★★</p>
+                <p class="italic text-muted">«Теплокарта одразу показує, яку тему повторити з класом. Готуватися до уроків стало набагато легше.»</p>
+              </div>
+              <div class="flex items-center gap-4">
+                <img src="assets/images/avatar-2.svg" alt="" width="48" height="48" loading="lazy" class="h-12 w-12 rounded-full border-2 border-accent object-cover">
+                <div>
+                  <h3 class="font-heading font-bold text-brand-dark">Олена Коваль</h3>
+                  <p class="text-sm text-muted">Вчителька математики</p>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="swiper-slide !h-auto">
+            <article class="flex h-full flex-col justify-between gap-6 rounded-2xl bg-white p-6 shadow-md">
+              <div>
+                <p class="mb-3 text-accent" role="img" aria-label="Оцінка: 5 з 5">★★★★★</p>
+                <p class="italic text-muted">«Бачу прогрес сина без допитів і контролю. Йому подобається, що ніхто не тисне.»</p>
+              </div>
+              <div class="flex items-center gap-4">
+                <img src="assets/images/avatar-3.svg" alt="" width="48" height="48" loading="lazy" class="h-12 w-12 rounded-full border-2 border-accent object-cover">
+                <div>
+                  <h3 class="font-heading font-bold text-brand-dark">Ігор Савчук</h3>
+                  <p class="text-sm text-muted">Батько восьмикласника</p>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="swiper-slide !h-auto">
+            <article class="flex h-full flex-col justify-between gap-6 rounded-2xl bg-white p-6 shadow-md">
+              <div>
+                <p class="mb-3 text-accent" role="img" aria-label="Оцінка: 5 з 5">★★★★★</p>
+                <p class="italic text-muted">«Вдома часто зникає світло, але офлайн-режим дає змогу не губити темп перед ЗНО.»</p>
+              </div>
+              <div class="flex items-center gap-4">
+                <img src="assets/images/avatar-4.svg" alt="" width="48" height="48" loading="lazy" class="h-12 w-12 rounded-full border-2 border-accent object-cover">
+                <div>
+                  <h3 class="font-heading font-bold text-brand-dark">Дарина Попович</h3>
+                  <p class="text-sm text-muted">Учениця 11 класу</p>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="swiper-slide !h-auto">
+            <article class="flex h-full flex-col justify-between gap-6 rounded-2xl bg-white p-6 shadow-md">
+              <div>
+                <p class="mb-3 text-accent" role="img" aria-label="Оцінка: 5 з 5">★★★★★</p>
+                <p class="italic text-muted">«Модеровані підказки й відсутність реклами: можна без остраху рекомендувати дітям.»</p>
+              </div>
+              <div class="flex items-center gap-4">
+                <img src="assets/images/avatar-5.svg" alt="" width="48" height="48" loading="lazy" class="h-12 w-12 rounded-full border-2 border-accent object-cover">
+                <div>
+                  <h3 class="font-heading font-bold text-brand-dark">Андрій Бойко</h3>
+                  <p class="text-sm text-muted">Вчитель інформатики</p>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="swiper-slide !h-auto">
+            <article class="flex h-full flex-col justify-between gap-6 rounded-2xl bg-white p-6 shadow-md">
+              <div>
+                <p class="mb-3 text-accent" role="img" aria-label="Оцінка: 5 з 5">★★★★★</p>
+                <p class="italic text-muted">«Донька з радістю відкриває застосунок. Нагороди за розуміння мотивують більше за оцінки.»</p>
+              </div>
+              <div class="flex items-center gap-4">
+                <img src="assets/images/avatar-6.svg" alt="" width="48" height="48" loading="lazy" class="h-12 w-12 rounded-full border-2 border-accent object-cover">
+                <div>
+                  <h3 class="font-heading font-bold text-brand-dark">Наталія Лисенко</h3>
+                  <p class="text-sm text-muted">Мама п’ятикласниці</p>
+                </div>
+              </div>
+            </article>
+          </div>
+            </div>
+            <div class="swiper-pagination"></div>
+          </div>
+          <div class="swiper-button-prev reviews-prev" aria-label="Попередній відгук"></div>
+          <div class="swiper-button-next reviews-next" aria-label="Наступний відгук"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== МЕДІА: ІНФОРМЕР ПОГОДИ + КАРТА (Google Maps embed) ===== -->
+    <section id="location" class="mx-auto max-w-6xl px-4 py-12" aria-labelledby="location-title">
+      <h2 id="location-title" class="mb-8 font-heading text-2xl font-bold text-brand-dark sm:text-3xl">Де нас знайти</h2>
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <figure class="lg:col-span-2">
+          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-lg sm:aspect-video">
+            <iframe class="h-full w-full border-0" src="https://www.google.com/maps?q=%D0%9D%D0%B0%D1%86%D1%96%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9+%D1%83%D0%BD%D1%96%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%82%D0%B5%D1%82+%D0%9B%D1%8C%D0%B2%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B0+%D0%BF%D0%BE%D0%BB%D1%96%D1%82%D0%B5%D1%85%D0%BD%D1%96%D0%BA%D0%B0&output=embed" title="Карта: розташування команди AI Homework Coach, Львів" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+          <figcaption class="mt-3 text-sm text-muted">Наша команда: Львів, Львівська політехніка.</figcaption>
+        </figure>
+        <aside aria-labelledby="weather-title" class="flex flex-col justify-center gap-2 rounded-2xl bg-white p-6 shadow-md">
+          <h3 id="weather-title" class="font-heading text-xl font-bold text-brand-dark">Погода у Львові</h3>
+          <p id="weather-temp" class="font-heading text-4xl font-extrabold text-brand" aria-live="polite">…</p>
+          <p id="weather-wind" class="text-muted">Завантаження даних…</p>
+          <p class="mt-2 text-sm text-muted">Дані: Open-Meteo</p>
+        </aside>
+      </div>
+    </section>
+
+        <!-- ===== ФОРМА ЗВОРОТНОГО ЗВ'ЯЗКУ (ЛР №9) ===== -->
+    <section id="feedback" class="mx-auto max-w-6xl px-4 py-12" aria-labelledby="form-title">
+      <div class="mx-auto mb-8 max-w-2xl text-center">
+        <h2 id="form-title" class="mb-3 font-heading text-2xl font-bold text-brand-dark sm:text-3xl">Напишіть нам</h2>
+        <p class="text-lg text-muted">Запитання, ідея чи відгук — відповімо протягом робочого дня. Усі поля обов’язкові.</p>
+      </div>
+
+      <form id="feedbackForm" novalidate class="mx-auto max-w-2xl rounded-2xl bg-white p-6 shadow-lg sm:p-8">
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+
+          <!-- Ім'я -->
+          <div>
+            <label for="username" class="mb-2 block font-semibold text-brand-dark">Ім’я</label>
+            <div class="relative">
+              <input id="username" name="username" type="text" autocomplete="name" required aria-required="true" aria-invalid="false" aria-describedby="usernameError"
+                class="min-h-[48px] w-full rounded-lg border-2 border-slate-300 bg-white px-4 pr-10 text-ink transition-colors hover:border-slate-400 focus:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+              <span data-icon aria-hidden="true" class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 font-bold text-green-600">✓</span>
+            </div>
+            <p id="usernameError" class="mt-2 hidden text-sm text-red-600" role="alert"></p>
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label for="email" class="mb-2 block font-semibold text-brand-dark">Email</label>
+            <div class="relative">
+              <input id="email" name="email" type="email" autocomplete="email" required aria-required="true" aria-invalid="false" aria-describedby="emailError"
+                class="min-h-[48px] w-full rounded-lg border-2 border-slate-300 bg-white px-4 pr-10 text-ink transition-colors hover:border-slate-400 focus:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+              <span data-icon aria-hidden="true" class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 font-bold text-green-600">✓</span>
+            </div>
+            <p id="emailError" class="mt-2 hidden text-sm text-red-600" role="alert"></p>
+          </div>
+
+          <!-- Телефон -->
+          <div class="md:col-span-2">
+            <label for="phone" class="mb-2 block font-semibold text-brand-dark">Телефон</label>
+            <div class="relative">
+              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true" aria-invalid="false" aria-describedby="phoneHint phoneError"
+                class="min-h-[48px] w-full rounded-lg border-2 border-slate-300 bg-white px-4 pr-10 text-ink transition-colors hover:border-slate-400 focus:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+              <span data-icon aria-hidden="true" class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 font-bold text-green-600">✓</span>
+            </div>
+            <p id="phoneHint" class="mt-2 text-sm text-muted">Формат: +380XXXXXXXXX, без пробілів і дужок.</p>
+            <p id="phoneError" class="mt-1 hidden text-sm text-red-600" role="alert"></p>
+          </div>
+
+          <!-- Повідомлення -->
+          <div class="md:col-span-2">
+            <label for="message" class="mb-2 block font-semibold text-brand-dark">Повідомлення</label>
+            <div class="relative">
+              <textarea id="message" name="message" rows="5" maxlength="1000" required aria-required="true" aria-invalid="false" aria-describedby="messageError"
+                class="min-h-[140px] w-full resize-y rounded-lg border-2 border-slate-300 bg-white px-4 py-3 text-ink transition-colors hover:border-slate-400 focus:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"></textarea>
+            </div>
+            <p id="messageError" class="mt-2 hidden text-sm text-red-600" role="alert"></p>
+          </div>
+
+          <!-- Згода -->
+          <div class="md:col-span-2">
+            <div class="flex items-start gap-3">
+              <input id="agreement" name="agreement" type="checkbox" required aria-required="true" aria-invalid="false" aria-describedby="agreementError"
+                class="mt-1 h-6 w-6 shrink-0 cursor-pointer rounded border-2 border-slate-400 accent-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+              <label for="agreement" class="cursor-pointer text-muted">Погоджуюсь з <a href="#top" class="font-semibold text-brand underline underline-offset-4 hover:text-brand-dark">політикою конфіденційності</a></label>
+            </div>
+            <p id="agreementError" class="mt-2 hidden text-sm text-red-600" role="alert"></p>
+          </div>
+        </div>
+
+        <button type="submit" class="mt-8 inline-flex min-h-[52px] w-full items-center justify-center rounded-lg bg-brand px-8 font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-px">Надіслати</button>
+      </form>
+    </section>
+
+    <!-- ===== CTA ===== -->
+    <section class="bg-brand py-12" aria-labelledby="cta-title">
+      <div class="mx-auto flex max-w-3xl flex-col items-center gap-4 px-4 text-center">
+        <h2 id="cta-title" class="font-heading text-2xl font-bold text-white sm:text-3xl">Готові вчитися без стресу?</h2>
+        <p class="text-lg text-brand-tint">Спробуйте AI-коуча безкоштовно — без реклами та готових відповідей.</p>
+        <a href="#feedback" class="inline-flex min-h-[48px] w-full items-center justify-center rounded-lg bg-accent px-8 font-semibold text-ink transition-colors hover:bg-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto">Спробувати безкоштовно</a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="bg-ink text-slate-300">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-12 md:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <p class="mb-3 font-heading text-lg font-extrabold text-white">AI Homework Coach</p>
+        <p class="mb-4 text-sm">AI-репетитор, який вчить думати, а не списувати.</p>
+        <ul class="flex gap-4">
+          <li><a href="#top" class="inline-flex min-h-[44px] items-center transition-colors hover:text-white">GitHub</a></li>
+          <li><a href="#top" class="inline-flex min-h-[44px] items-center transition-colors hover:text-white">Telegram</a></li>
+          <li><a href="#top" class="inline-flex min-h-[44px] items-center transition-colors hover:text-white">LinkedIn</a></li>
+        </ul>
+      </div>
+      <nav aria-label="Продукт">
+        <h2 class="mb-3 font-heading text-base font-bold text-white">Продукт</h2>
+        <ul class="space-y-1 text-sm">
+          <li><a href="#features" class="inline-flex min-h-[44px] items-center transition-colors hover:text-white">Можливості</a></li>
+          <li><a href="#roles" class="inline-flex min-h-[44px] items-center transition-colors hover:text-white">Для кого</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Компанія">
+        <h2 class="mb-3 font-heading text-base font-bold text-white">Компанія</h2>
+        <ul class="space-y-1 text-sm">
+          <li><a href="#top" class="inline-flex min-h-[44px] items-center transition-colors hover:text-white">Про нас</a></li>
+          <li><a href="#top" class="inline-flex min-h-[44px] items-center transition-colors hover:text-white">Політика конфіденційності</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2 class="mb-3 font-heading text-base font-bold text-white">Розсилка</h2>
+        <form action="#" method="post" class="flex flex-col gap-2 sm:flex-row md:flex-col lg:flex-col xl:flex-row">
+          <label for="news-email" class="sr-only">Email</label>
+          <input id="news-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" class="min-h-[48px] w-full rounded-lg border-2 border-slate-500 bg-white px-4 text-ink">
+          <button type="submit" class="min-h-[48px] rounded-lg bg-accent px-6 font-semibold text-ink transition-colors hover:bg-amber-400">Підписатися</button>
+        </form>
+      </div>
+    </div>
+    <p class="border-t border-slate-700 px-4 py-4 text-center text-sm">© 2026 AI Homework Coach</p>
+  </footer>
+
+  <!-- Модальне вікно «імітація успішного надсилання» -->
+  <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/60 p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-xl sm:p-8">
+      <span class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-teal-tint text-2xl text-teal" aria-hidden="true">✓</span>
+      <h2 id="modalTitle" class="mb-2 font-heading text-2xl font-bold text-brand-dark">Дякуємо!</h2>
+      <p id="modalText" class="mb-6 text-muted">Форма успішно пройшла клієнтську валідацію. Це демонстрація надсилання — дані на сервер не передаються.</p>
+      <button id="modalClose" type="button" class="inline-flex min-h-[48px] w-full items-center justify-center rounded-lg bg-brand px-6 font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Закрити</button>
+    </div>
+  </div>
+
+
+  <script>
+    const btn = document.getElementById('menu-btn');
+    const menu = document.getElementById('mobile-menu');
+    btn.addEventListener('click', () => {
+      const open = menu.classList.toggle('hidden') === false;
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
+    });
+  </script>
+  <script>
+    /* Інформер погоди (Open-Meteo, без ключа) */
+    (async () => {
+      const t = document.getElementById('weather-temp');
+      const w = document.getElementById('weather-wind');
+      try {
+        const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=49.84&longitude=24.03&current=temperature_2m,wind_speed_10m');
+        const c = (await r.json()).current;
+        t.textContent = Math.round(c.temperature_2m) + ' °C';
+        w.textContent = 'Вітер: ' + Math.round(c.wind_speed_10m) + ' км/год';
+      } catch (e) {
+        t.textContent = '—';
+        w.textContent = 'Не вдалося завантажити дані.';
+      }
+    })();
+  </script>
+  <script>
+/* Клієнтська валідація форми зворотного зв'язку (Vanilla JS) */
+(() => {
+  'use strict';
+
+  /* ---------- 1. RegEx ---------- */
+  const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/; // user@domain.tld
+  const REGEX_PHONE = /^\+380\d{9}$/;                  // +380 + рівно 9 цифр
+  const REGEX_LOCAL_PHONE = /^0\d{9}$/;                // 0501234567 (для підказки)
+
+  /* ---------- 2. Елементи ---------- */
+  const form = document.getElementById('feedbackForm');
+  const modal = document.getElementById('successModal');
+  const modalClose = document.getElementById('modalClose');
+  const IDS = ['username', 'email', 'phone', 'message', 'agreement'];
+  const touched = new Set(); // поля, з якими користувач уже взаємодіяв
+  let lastFocused = null;
+
+  const CLS_NEUTRAL = ['border-slate-300'];
+  const CLS_ERROR = ['border-red-500'];
+  const CLS_OK = ['border-green-500'];
+
+  /* ---------- 3. Правила (повертають текст помилки або '') ---------- */
+  const validators = {
+    username(v) {
+      const s = v.trim();
+      if (!s) return 'Введіть ім’я.';
+      if (s.length < 2) return 'Ім’я має містити щонайменше 2 символи.';
+      return '';
+    },
+    email(v) {
+      const s = v.trim();
+      if (!s) return 'Введіть електронну адресу.';
+      if (!REGEX_EMAIL.test(s)) return 'Введіть коректну електронну адресу, наприклад user@gmail.com.';
+      return '';
+    },
+    phone(v) {
+      const s = v.trim();
+      if (!s) return 'Введіть номер телефону.';
+      if (REGEX_LOCAL_PHONE.test(s)) return 'Номер має починатися з +380.';
+      if (!REGEX_PHONE.test(s)) return 'Формат: +380 і ще 9 цифр, без пробілів, дужок і дефісів.';
+      return '';
+    },
+    message(v) {
+      const s = v.trim();
+      if (!s) return 'Введіть повідомлення.';
+      if (s.length < 10) return 'Повідомлення має містити щонайменше 10 символів.';
+      return '';
+    },
+    agreement(_v, el) {
+      return el.checked ? '' : 'Потрібна згода з політикою конфіденційності.';
+    }
+  };
+
+  /* ---------- 4. UI-стани ---------- */
+  const parts = (id) => {
+    const input = document.getElementById(id);
+    return {
+      input,
+      error: document.getElementById(id + 'Error'),
+      icon: input.parentElement.querySelector('[data-icon]')
+    };
+  };
+
+  function setBorder(input, add) {
+    if (input.type === 'checkbox') return; // у чекбокса межі не змінюємо
+    input.classList.remove(...CLS_NEUTRAL, ...CLS_ERROR, ...CLS_OK);
+    input.classList.add(...add);
+  }
+
+  function showError(id, message) {
+    const { input, error, icon } = parts(id);
+    setBorder(input, CLS_ERROR);
+    input.setAttribute('aria-invalid', 'true');
+    error.textContent = message;
+    error.classList.remove('hidden');
+    if (icon) icon.classList.add('hidden');
+  }
+
+  function showSuccess(id) {
+    const { input, error, icon } = parts(id);
+    setBorder(input, CLS_OK);
+    input.setAttribute('aria-invalid', 'false');
+    error.textContent = '';
+    error.classList.add('hidden');
+    if (icon) icon.classList.remove('hidden');
+  }
+
+  function clearError(id) {
+    const { input, error, icon } = parts(id);
+    setBorder(input, CLS_NEUTRAL);
+    input.setAttribute('aria-invalid', 'false');
+    error.textContent = '';
+    error.classList.add('hidden');
+    if (icon) icon.classList.add('hidden');
+  }
+
+  /* Підказка: 0501234567 → +380501234567 (окрема UX-функція, не частина RegEx) */
+  function addPhoneFix(value) {
+    const fixed = '+38' + value.trim();
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Замінити на ' + fixed;
+    btn.className = 'ml-1 font-semibold underline underline-offset-4 hover:text-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600';
+    btn.addEventListener('click', () => {
+      const input = document.getElementById('phone');
+      input.value = fixed;
+      validateField('phone');
+      input.focus();
+    });
+    document.getElementById('phoneError').append(' ', btn);
+  }
+
+  /* ---------- 5. Перевірка поля ---------- */
+  function validateField(id) {
+    const { input } = parts(id);
+    const message = validators[id](input.value, input);
+    if (message) {
+      showError(id, message);
+      if (id === 'phone' && REGEX_LOCAL_PHONE.test(input.value.trim())) addPhoneFix(input.value);
+      return false;
+    }
+    showSuccess(id);
+    return true;
+  }
+
+  /* ---------- 6. Динамічна валідація: input / blur / change ---------- */
+  IDS.forEach((id) => {
+    const { input } = parts(id);
+    if (id === 'agreement') {
+      input.addEventListener('change', () => { touched.add(id); validateField(id); });
+      return;
+    }
+    // input: оновлюємо стан лише після першої взаємодії
+    input.addEventListener('input', () => { if (touched.has(id)) validateField(id); });
+    // blur: фінальна перевірка поля
+    input.addEventListener('blur', () => { touched.add(id); validateField(id); });
+  });
+
+  /* ---------- 7. Модальне вікно ---------- */
+  const isModalOpen = () => !modal.classList.contains('hidden');
+
+  function openModal() {
+    lastFocused = document.activeElement;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.classList.add('overflow-hidden');
+    modalClose.focus();
+  }
+
+  function closeModal() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.classList.remove('overflow-hidden');
+    if (lastFocused) lastFocused.focus();
+  }
+
+  modalClose.addEventListener('click', closeModal);
+  // Клік лише по затемненню (не по білій картці всередині)
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => {
+    if (!isModalOpen()) return;
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Tab') { e.preventDefault(); modalClose.focus(); } // фокус не виходить з вікна
+  });
+
+  /* ---------- 8. Submit ---------- */
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (isModalOpen()) return; // захист від швидкого повторного натискання
+
+    IDS.forEach((id) => touched.add(id));
+    const results = IDS.map((id) => ({ id, ok: validateField(id) }));
+    const firstInvalid = results.find((r) => !r.ok);
+
+    if (firstInvalid) {
+      document.getElementById(firstInvalid.id).focus();
+      return; // форму не "надсилаємо"
+    }
+
+    // Імітація успішного надсилання: бекенду немає
+    form.reset();
+    touched.clear();
+    IDS.forEach(clearError);
+    openModal();
+  });
+})();
+
+  </script>
+
+  <!-- ЛР №10: JS плагінів через CDN (Vanilla JS, без jQuery) -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      /* Typed.js: ефект друкування в Hero (без анімації при prefers-reduced-motion) */
+      const typedEl = document.getElementById('typed-text');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (typedEl && window.Typed && !reduceMotion) {
+        typedEl.textContent = '';
+        new Typed('#typed-text', {
+          strings: ['Підказки замість готових відповідей.', 'Навчання навіть без інтернету.', 'Прогрес, який бачать учень, вчитель і батьки.'],
+          typeSpeed: 50,   // швидкість друку, мс
+          backSpeed: 30,   // швидкість стирання, мс
+          backDelay: 1800, // пауза перед стиранням
+          loop: true
+        });
+      }
+
+      /* Swiper.js: слайдер відгуків */
+      if (window.Swiper) {
+        new Swiper('.reviews-swiper', {
+          loop: true,
+          spaceBetween: 24,
+          grabCursor: true,
+          autoplay: { delay: 3500, disableOnInteraction: false, pauseOnMouseEnter: true },
+          pagination: { el: '.reviews-swiper .swiper-pagination', clickable: true },
+          navigation: { nextEl: '.reviews-next', prevEl: '.reviews-prev' },
+          slidesPerView: 1,
+          breakpoints: {
+            320:  { slidesPerView: 1 },
+            768:  { slidesPerView: 2 },
+            1024: { slidesPerView: 3 }
+          }
+        });
+      }
+
+      /* Fancybox v5: галерея застосунку */
+      if (window.Fancybox) {
+        Fancybox.bind('[data-fancybox="product-gallery"]', {
+          Carousel: { transition: 'fade' },
+          Images: { Panzoom: { maxScale: 3 } }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

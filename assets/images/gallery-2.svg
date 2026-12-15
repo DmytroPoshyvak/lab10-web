@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" font-family="Inter,Arial,sans-serif">
+<rect width="800" height="600" fill="#e0e7ff"/>
+<circle cx="720" cy="80" r="110" fill="#ccfbf1" opacity=".8"/>
+<rect x="60" y="50" width="680" height="500" rx="24" fill="#fff"/>
+<rect x="60" y="50" width="680" height="64" rx="24" fill="#312e81"/><rect x="60" y="90" width="680" height="24" fill="#312e81"/>
+<circle cx="92" cy="82" r="7" fill="#f87171"/><circle cx="116" cy="82" r="7" fill="#f59e0b"/><circle cx="140" cy="82" r="7" fill="#34d399"/>
+<text x="400" y="89" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">Підказки крок за кроком</text>
+<rect x="110" y="400" width="520" height="76" rx="14" fill="#e0e7ff"/><text x="140" y="445" font-size="20" font-weight="700" fill="#312e81">Крок 1: з’ясуй умову</text><rect x="150" y="290" width="440" height="76" rx="14" fill="#ccfbf1"/><text x="180" y="335" font-size="20" font-weight="700" fill="#0f766e">Крок 2: обери формулу</text><rect x="190" y="180" width="360" height="76" rx="14" fill="#4338ca"/><text x="220" y="225" font-size="20" font-weight="700" fill="#fff">Крок 3: перевір себе</text><text x="400" y="520" text-anchor="middle" font-size="18" fill="#5b6280">Складність підказок росте разом з учнем</text>
+</svg>

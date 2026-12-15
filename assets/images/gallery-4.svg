@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" font-family="Inter,Arial,sans-serif">
+<rect width="800" height="600" fill="#e0e7ff"/>
+<circle cx="720" cy="80" r="110" fill="#ccfbf1" opacity=".8"/>
+<rect x="60" y="50" width="680" height="500" rx="24" fill="#fff"/>
+<rect x="60" y="50" width="680" height="64" rx="24" fill="#312e81"/><rect x="60" y="90" width="680" height="24" fill="#312e81"/>
+<circle cx="92" cy="82" r="7" fill="#f87171"/><circle cx="116" cy="82" r="7" fill="#f59e0b"/><circle cx="140" cy="82" r="7" fill="#34d399"/>
+<text x="400" y="89" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">Дашборд для батьків</text>
+<rect x="120" y="340" width="48" height="90" rx="8" fill="#4338ca"/><rect x="190" y="290" width="48" height="140" rx="8" fill="#0f766e"/><rect x="260" y="320" width="48" height="110" rx="8" fill="#4338ca"/><rect x="330" y="240" width="48" height="190" rx="8" fill="#0f766e"/><rect x="400" y="200" width="48" height="230" rx="8" fill="#4338ca"/><rect x="470" y="230" width="48" height="200" rx="8" fill="#0f766e"/><rect x="540" y="160" width="48" height="270" rx="8" fill="#4338ca"/><line x1="100" y1="430" x2="620" y2="430" stroke="#cbd5e1" stroke-width="2"/><circle cx="640" cy="260" r="62" fill="none" stroke="#e0e7ff" stroke-width="18"/><circle cx="640" cy="260" r="62" fill="none" stroke="#0f766e" stroke-width="18" stroke-dasharray="290 390" transform="rotate(-90 640 260)"/><text x="640" y="268" text-anchor="middle" font-size="24" font-weight="800" fill="#1b1f3b">75%</text><text x="400" y="490" text-anchor="middle" font-size="18" fill="#5b6280">Прогрес за тиждень без тиску й контролю</text>
+</svg>

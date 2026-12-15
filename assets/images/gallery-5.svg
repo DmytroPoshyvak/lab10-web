@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" font-family="Inter,Arial,sans-serif">
+<rect width="800" height="600" fill="#e0e7ff"/>
+<circle cx="720" cy="80" r="110" fill="#ccfbf1" opacity=".8"/>
+<rect x="60" y="50" width="680" height="500" rx="24" fill="#fff"/>
+<rect x="60" y="50" width="680" height="64" rx="24" fill="#312e81"/><rect x="60" y="90" width="680" height="24" fill="#312e81"/>
+<circle cx="92" cy="82" r="7" fill="#f87171"/><circle cx="116" cy="82" r="7" fill="#f59e0b"/><circle cx="140" cy="82" r="7" fill="#34d399"/>
+<text x="400" y="89" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">Офлайн-режим</text>
+<g fill="none" stroke="#4338ca" stroke-width="16" stroke-linecap="round"><path d="M250 300a220 220 0 0 1 300 0"/><path d="M290 345a150 150 0 0 1 220 0"/><path d="M335 390a80 80 0 0 1 130 0"/></g><circle cx="400" cy="430" r="14" fill="#4338ca"/><line x1="270" y1="220" x2="530" y2="470" stroke="#ef4444" stroke-width="14" stroke-linecap="round"/><rect x="230" y="500" width="340" height="40" rx="20" fill="#ccfbf1"/><text x="400" y="527" text-anchor="middle" font-size="18" font-weight="700" fill="#0f766e">Прогрес збережено локально</text>
+</svg>
